@@ -80,6 +80,11 @@ async function vaiHome() {
     $('annullaMod').onclick = () => { $('formMod').hidden = true; $('modifica').hidden = false; $('condividi').hidden = false; $('mia').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (ultimo.drawn) $('formMod').querySelectorAll('textarea,input:not([type=file])').forEach(x => x.disabled = true);
     disegnaGara();
+    const completo = (ultimo.profile.i || '').trim() && (ultimo.profile.w || []).length;
+    $('portaTaverna').innerHTML = `<div class="porta ${completo ? '' : 'chiusa'}">
+      <button id="entraTaverna" ${completo ? '' : 'disabled'}><span class="ante" aria-hidden="true">🚪</span> Entra nella tavernetta 🔥</button>
+      <small>${completo ? 'Accanto al camino ci sono le cartoline di tutto il gruppo' : 'Completa interessi e lista dei desideri (✏️ Modifica) per entrare'}</small></div>`;
+    $('entraTaverna').onclick = apriTaverna;
     collegaCampi(ultimo.name);
   } catch (x) {
     if (/non trovato/i.test(x.message)) { miei = miei.filter(m => m.token !== corrente); salva(); corrente = miei[0]?.token; return miei.length ? vaiHome() : vaiEntra(); }
@@ -138,6 +143,44 @@ $('condividi').onclick = async () => {
   finally { b.disabled = false; setTimeout(() => b.textContent = t, 2500); }
 };
 $('modifica').onclick = () => { $('formMod').hidden = false; $('modifica').hidden = true; $('condividi').hidden = true; $('formMod').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+/* ---- tavernetta ---- */
+function miniCartolina(m, i) {
+  const tema = scegliTema(m.profile), rot = ((i * 37) % 9) - 4;
+  const ritratto = m.photo && /^data:image\/jpeg;base64,/.test(m.photo) ? `<img src="${m.photo}" alt="">` : `<span class="iniz">${iniziale(m.name)}</span>`;
+  return `<button class="appesa ${m.complete ? '' : 'bozza'}" data-i="${i}" style="--sfondo:${tema.sfondo};--bordo:${tema.bordo};--r:${rot}deg;animation-delay:${-i * .7}s"
+      aria-label="Cartolina di ${esc(m.name)}${m.complete ? '' : ' (ancora da completare)'}">
+    <span class="molletta" aria-hidden="true"></span>
+    ${m.me ? '<span class="tu">Tu</span>' : ''}
+    <span class="mini-foto">${ritratto}<span class="mini-cappello" aria-hidden="true">${CAPPELLO}</span></span>
+    <span class="mini-nome">${esc(m.name)}</span>
+    <span class="mini-tema">${m.complete ? tema.ico + ' ' + esc(tema.nome) : '✍️ sta ancora scrivendo…'}</span>
+  </button>`;
+}
+let tav = null;
+async function apriTaverna() {
+  errore('');
+  try { tav = await rpc('tavernetta', { p_token: corrente }); }
+  catch (x) { return errore(x.message); }
+  $('tavGruppo').textContent = tav.group;
+  $('calze').innerHTML = tav.members.slice(0, 10).map((m, i) =>
+    `<span class="calza" style="--r:${(i % 2 ? 6 : -6)}deg"><b>🧦</b><small>${iniziale(m.name)}</small></span>`).join('');
+  $('appese').innerHTML = tav.members.map(miniCartolina).join('');
+  $('appese').querySelectorAll('.appesa').forEach(b => b.onclick = () => {
+    const m = tav.members[+b.dataset.i];
+    $('zoomCard').innerHTML = cartolinaHtml({ name: m.name, profile: m.profile, photo: m.photo }, dataBella(tav.date), { intro: 'La cartolina di Natale di' });
+    $('zoom').hidden = false; document.body.classList.add('bloccato'); $('chiudiZoom').focus();
+  });
+  document.body.classList.add('in-taverna'); $('taverna').hidden = false; scrollTo(0, 0);
+  if (!history.state || !history.state.taverna) history.pushState({ taverna: 1 }, '');
+}
+function chiudiZoom() { $('zoom').hidden = true; document.body.classList.remove('bloccato'); }
+function chiudiTaverna() { chiudiZoom(); $('taverna').hidden = true; document.body.classList.remove('in-taverna'); scrollTo(0, 0); }
+$('esciTaverna').onclick = () => { if (history.state && history.state.taverna) history.back(); else chiudiTaverna(); };
+window.addEventListener('popstate', () => { if (!$('taverna').hidden) chiudiTaverna(); });
+$('chiudiZoom').onclick = chiudiZoom;
+$('zoom').onclick = e => { if (e.target === $('zoom')) chiudiZoom(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('zoom').hidden) chiudiZoom(); });
+
 $('gruppi').onchange = () => { corrente = $('gruppi').value; vaiHome(); };
 function apriBusta() {
   const b = $('busta'); if (b.classList.contains('aperta')) return;

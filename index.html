@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=1796817228">
+<link rel="stylesheet" href="style.css?v=1796817484">
 </head>
 <body>
 <div class="lucine" aria-hidden="true"></div>
@@ -37,6 +37,7 @@
       <select id="gruppi"></select>
     </label>
     <div class="chi" id="io"></div>
+    <div id="portaTaverna"></div>
     <div id="stato"></div>
     <div id="reveal" hidden>
       <h2 style="text-align:center">Hai posta da Babbo Natale!</h2>
@@ -67,10 +68,35 @@
     <button id="annulla" hidden>Annulla</button>
   </section>
 </main>
+<section id="taverna" hidden>
+  <div class="chalet">
+    <div class="lucine" aria-hidden="true"></div>
+    <div class="taverna-top">
+      <button id="esciTaverna" class="esci">← Torna fuori</button>
+      <div class="insegna"><span class="catena" aria-hidden="true"></span>La Tavernetta<small id="tavGruppo"></small></div>
+    </div>
+    <div class="scena" aria-hidden="true">
+      <div class="finestra"><div class="vetro"></div></div>
+      <div class="camino">
+        <div class="mensola"></div>
+        <div id="calze" class="calze"></div>
+        <div class="bocca"><div class="fuoco"><i></i><i></i><i></i><i></i><i></i></div><div class="ceppi"></div></div>
+      </div>
+      <div class="albero">🎄<span>🎁🎁</span></div>
+    </div>
+    <div class="pavimento"></div>
+    <h2 class="titolo-filo">Le cartoline del gruppo</h2>
+    <p class="nota">Tocca una cartolina per aprirla 🔍</p>
+    <div id="appese" class="appese"></div>
+  </div>
+  <div id="zoom" class="zoom" hidden>
+    <div class="zoom-box"><button id="chiudiZoom" class="chiudi" aria-label="Chiudi">✕</button><div id="zoomCard"></div></div>
+  </div>
+</section>
 <footer><a href="admin.html">Area organizzatore</a></footer>
-<script src="config.js?v=1796817228"></script>
-<script src="api.js?v=1796817228"></script>
-<script src="deco.js?v=1796817228"></script>
-<script src="app.js?v=1796817228"></script>
+<script src="config.js?v=1796817484"></script>
+<script src="api.js?v=1796817484"></script>
+<script src="deco.js?v=1796817484"></script>
+<script src="app.js?v=1796817484"></script>
 </body>
 </html>

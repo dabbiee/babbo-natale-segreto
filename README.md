@@ -8,7 +8,7 @@ Gli abbinamenti restano segreti: nemmeno l'admin può leggerli.
 ## Configurazione (una volta, circa 10 minuti, gratis)
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (piano Free).
-2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`, poi `backend/002_regole_coppie.sql` `backend/003_foto.sql` e `backend/004_voti.sql`.
+2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`, poi `backend/002_regole_coppie.sql` `backend/003_foto.sql` `backend/004_voti.sql` e `backend/005_tavernetta.sql`.
 3. **Authentication → Providers → Email**: lascia attivo, ma disattiva "Allow new users to sign up".
 4. **Authentication → Users → Add user**: crea il *tuo* utente (email + password, "Auto confirm").
 5. Nel SQL Editor autorizzati come admin (con la tua email):
@@ -29,6 +29,7 @@ L'app sarà su `https://<utente>.github.io/babbo-natale-segreto/`, l'area organi
 - **Tu** apri `admin.html`, accedi, crei un gruppo e invii l'invito (link con chiave già inserita).
 - **Gli altri** aprono il link (o l'app installata), inseriscono nome e profilo.
 - Nella scheda del gruppo puoi scrivere le **regole** (data e luogo dello scambio, indicazioni) che tutti vedono, e **bloccare coppie** che non devono pescarsi a vicenda.
+- Chi ha completato interessi e lista dei desideri può entrare nella **🪵 Tavernetta**: uno chalet con camino dove sono appese le cartoline di tutto il gruppo (non mostra mai chi ha pescato chi).
 - Con 📷 accanto a ogni nome puoi caricare la foto del partecipante (ognuno può anche metterla da solo nel proprio profilo). Le foto stanno solo nel database, mai nel repository.
 - Quando tutti hanno finito, premi **Sorteggia** (minimo 3 persone). Dopo il sorteggio nessuno può più entrare né modificare il profilo.
 - Ognuno riapre l'app, apre la busta e trova una cartolina con foto e tema natalizio scelto in base agli interessi della persona da festeggiare.
