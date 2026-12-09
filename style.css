@@ -1,4 +1,4 @@
-:root{--rosso:#b3261e;--verde:#14231b;--oro:#e8c15a;--carta:#fffaf0;--ink:#1d1d1b}
+:root{color-scheme:light only;--rosso:#b3261e;--verde:#14231b;--oro:#e8c15a;--carta:#fffaf0;--ink:#1d1d1b}
 *{box-sizing:border-box}
 body{margin:0;font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--verde);color:var(--ink);
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
@@ -28,3 +28,10 @@ select{width:100%;margin-top:6px;padding:12px;border:1.5px solid #cdbfa0;border-
 footer{text-align:center;padding:12px}footer a{color:#e8c15a}
 h2{font-size:1.15rem;margin:20px 0 8px}
 button:disabled{opacity:.5}
+
+/* testo sempre leggibile: alcuni telefoni in modalità scura colorano da soli il testo dei campi */
+input,textarea,select{color:#1d1d1b !important;-webkit-text-fill-color:#1d1d1b;background-color:#fff !important;caret-color:#b3261e;opacity:1}
+input::placeholder,textarea::placeholder{color:#8a8172;-webkit-text-fill-color:#8a8172;opacity:1}
+input:disabled,textarea:disabled{color:#55504a !important;-webkit-text-fill-color:#55504a;background-color:#f3eee4 !important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#1d1d1b}
+main{color:#1d1d1b}
