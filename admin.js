@@ -28,12 +28,26 @@ async function apri() {
     $('login').hidden = true; $('pannello').hidden = false; await carica();
   } catch (x) { esci(); errore(x.message); }
 }
+// quali gruppi hai lasciato aperti (null = mai toccato: con un solo gruppo parte aperto)
+let apertiAdmin = null; try { apertiAdmin = JSON.parse(localStorage.getItem('babbo.admin.aperti')); } catch {}
+function ricordaAperti() {
+  apertiAdmin = [...$('elenco').querySelectorAll('details.gruppo[open]')].map(d => d.dataset.g);
+  localStorage.setItem('babbo.admin.aperti', JSON.stringify(apertiAdmin));
+}
 async function carica() {
   const gs = await admin('admin_overview');
   $('elenco').innerHTML = gs.length ? gs.map(g => {
     const ok = g.members.filter(m => m.complete).length;
     const opz = g.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
-    return `<div class="card" data-g="${g.id}"><h3>${esc(g.name)} ${g.drawn ? '✅ sorteggiato' : ''}</h3>
+    const aperto = apertiAdmin ? apertiAdmin.includes(g.id) : gs.length === 1;
+    const stato = !g.drawn ? '⏳ prima del sorteggio' : { raccolta: '✅ sorteggiato', voto: '⭐ votazioni aperte', classifica: '🏆 classifica pubblicata' }[g.phase] || '✅ sorteggiato';
+    return `<details class="card gruppo" data-g="${g.id}" ${aperto ? 'open' : ''}>
+      <summary class="gruppo-testa">
+        <span class="g-facce" aria-hidden="true">${g.members.slice(0, 4).map(m => avatarHtml(m.photo, m.name)).join('')}</span>
+        <span class="g-titolo"><b>${esc(g.name)}</b><small>👥 ${g.members.length} · ${ok}/${g.members.length} pronti · ${stato}</small></span>
+        <span class="g-freccia" aria-hidden="true">▾</span>
+      </summary>
+      <div class="gruppo-corpo">
       <p>Chiave: <b>${esc(g.key)}</b> <button data-a="copia" data-k="${esc(g.key)}">Copia invito</button></p>
       <p>${g.members.length} partecipanti, ${ok} con profilo completo</p>
       <ul class="membri">${g.members.map(m => `<li>${avatarHtml(m.photo, m.name)}
@@ -67,7 +81,7 @@ async function carica() {
         </div>`; })() : ''}
       <p>${g.drawn ? `<button data-a="azzera" data-id="${g.id}">Azzera sorteggio</button>`
         : `<button class="primary" data-a="sorteggia" data-id="${g.id}" ${g.members.length < 3 ? 'disabled' : ''}>🎁 Sorteggia${g.members.length < 3 ? ' (min. 3)' : ''}</button>`}
-      <button data-a="elimina" data-id="${g.id}">Elimina gruppo</button></p></div>`; }).join('')
+      <button data-a="elimina" data-id="${g.id}">Elimina gruppo</button></p></div></details>`; }).join('')
     : '<p>Nessun gruppo ancora.</p>';
   $('elenco').querySelectorAll('.eb').forEach(s => { if (s.options.length > 1) s.selectedIndex = 1; });
 }
@@ -106,6 +120,7 @@ $('elenco').onchange = async e => {
   try { const foto = await fotoDaFile(f.files[0]); await admin('admin_set_photo', { p_member: f.dataset.foto, p_photo: foto }); await carica(); }
   catch (x) { errore(x.message); }
 };
+$('elenco').addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.gruppo')) ricordaAperti(); }, true);
 $('aggiorna').onclick = () => carica().catch(x => errore(x.message));
 $('esci').onclick = esci;
 

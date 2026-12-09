@@ -239,3 +239,18 @@ body.bloccato{overflow:hidden}
   .albero{font-size:64px}.albero span{font-size:18px;margin-top:-8px}
   .calza b{font-size:18px}
 }
+
+/* gruppi a tendina nell'area admin */
+details.gruppo{padding:0;border-top:2px solid #f0e0bd;overflow:hidden}
+.gruppo-testa{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;color:var(--ink)}
+.gruppo-testa::-webkit-details-marker{display:none}
+.gruppo-testa:hover{background:#fffaf0}
+.gruppo[open] > .gruppo-testa{border-bottom:2px dashed #efe2c6;background:linear-gradient(180deg,#fff8e8,#fff)}
+.g-facce{display:flex;flex:none}
+.g-facce .avatar{width:34px;height:34px;border-width:2px;font-size:.85rem;margin-left:-10px;box-shadow:0 0 0 2px #fff}
+.g-facce .avatar:first-child{margin-left:0}
+.g-titolo{flex:1;display:flex;flex-direction:column;line-height:1.3;min-width:0}
+.g-titolo b{font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-freccia{font-size:1.3rem;color:var(--rosso);transition:transform .25s;flex:none}
+.gruppo[open] .g-freccia{transform:rotate(180deg)}
+.gruppo-corpo{padding:4px 16px 14px}
