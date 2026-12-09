@@ -35,3 +35,7 @@ input::placeholder,textarea::placeholder{color:#8a8172;-webkit-text-fill-color:#
 input:disabled,textarea:disabled{color:#55504a !important;-webkit-text-fill-color:#55504a;background-color:#f3eee4 !important}
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#1d1d1b}
 main{color:#1d1d1b}
+details{border-top:1px solid #e6dcc6;padding:10px 0}
+summary{cursor:pointer;padding:4px 0}
+.coppia{display:flex;gap:8px;align-items:center}.coppia select{flex:1;margin-top:0}
+.regole .testo{white-space:pre-wrap}

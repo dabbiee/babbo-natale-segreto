@@ -32,15 +32,31 @@ async function carica() {
   const gs = await admin('admin_overview');
   $('elenco').innerHTML = gs.length ? gs.map(g => {
     const ok = g.members.filter(m => m.complete).length;
-    return `<div class="card"><h3>${esc(g.name)} ${g.drawn ? '✅ sorteggiato' : ''}</h3>
+    const opz = g.members.map(m => `<option value="${m.id}">${esc(m.name)}</option>`).join('');
+    return `<div class="card" data-g="${g.id}"><h3>${esc(g.name)} ${g.drawn ? '✅ sorteggiato' : ''}</h3>
       <p>Chiave: <b>${esc(g.key)}</b> <button data-a="copia" data-k="${esc(g.key)}">Copia invito</button></p>
       <p>${g.members.length} partecipanti, ${ok} con profilo completo</p>
       <ul>${g.members.map(m => `<li>${m.complete ? '✔' : '⏳'} ${esc(m.name)} (max ${m.budget} €)
         ${g.drawn ? '' : `<button data-a="rimuovi" data-id="${m.id}" aria-label="Rimuovi">✕</button>`}</li>`).join('') || '<li>Nessuno ancora</li>'}</ul>
-      ${g.drawn ? `<button data-a="azzera" data-id="${g.id}">Azzera sorteggio</button>`
+
+      <details ${g.rules || g.date ? '' : 'open'}><summary><b>📜 Regole del gruppo</b></summary>
+        <label>Data dello scambio<input type="date" class="rdate" value="${esc(g.date || '')}"></label>
+        <label>Regole <small>(le vedono tutti i partecipanti)</small>
+          <textarea class="rtext" rows="3" maxlength="1000" placeholder="Es. Scambio la sera del 24 a casa di Anna. Niente buoni regalo, sì a cose fatte a mano.">${esc(g.rules || '')}</textarea></label>
+        <button data-a="regole" data-id="${g.id}">Salva regole</button></details>
+
+      <details ${!g.drawn || g.exclusions.length ? 'open' : ''}><summary><b>🚫 Coppie bloccate</b> (${g.exclusions.length})</summary>
+        <p><small>Le due persone non potranno pescarsi a vicenda (es. fidanzati, fratelli).</small></p>
+        <ul>${g.exclusions.map(e => `<li>${esc(e.a)} ↔ ${esc(e.b)} ${g.drawn ? '' : `<button data-a="sblocca" data-id="${e.id}" aria-label="Togli">✕</button>`}</li>`).join('') || '<li>Nessuna</li>'}</ul>
+        ${g.drawn ? '<p><small>Per cambiarle azzera prima il sorteggio.</small></p>' : g.members.length < 2 ? '<p><small>Servono almeno 2 partecipanti.</small></p>' :
+          `<div class="coppia"><select class="ea">${opz}</select><span>↔</span><select class="eb">${opz}</select></div>
+           <button data-a="blocca" data-id="${g.id}">Blocca coppia</button>`}</details>
+
+      <p>${g.drawn ? `<button data-a="azzera" data-id="${g.id}">Azzera sorteggio</button>`
         : `<button class="primary" data-a="sorteggia" data-id="${g.id}" ${g.members.length < 3 ? 'disabled' : ''}>🎁 Sorteggia${g.members.length < 3 ? ' (min. 3)' : ''}</button>`}
-      <button data-a="elimina" data-id="${g.id}">Elimina gruppo</button></div>`; }).join('')
+      <button data-a="elimina" data-id="${g.id}">Elimina gruppo</button></p></div>`; }).join('')
     : '<p>Nessun gruppo ancora.</p>';
+  $('elenco').querySelectorAll('.eb').forEach(s => { if (s.options.length > 1) s.selectedIndex = 1; });
 }
 $('elenco').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; errore('');
@@ -49,6 +65,13 @@ $('elenco').onclick = async e => {
     if (a === 'copia') { const t = `Entra nel Babbo Natale Segreto: ${base()}?k=${b.dataset.k}\nChiave: ${b.dataset.k}`;
       if (navigator.share) { try { await navigator.share({ text:t }); return; } catch(x){ if (x.name==='AbortError') return; } }
       try { await navigator.clipboard.writeText(t); b.textContent = 'Copiato ✔'; } catch { prompt('Copia:', t); } return; }
+    const card = b.closest('.card');
+    if (a === 'regole') { await admin('admin_set_rules', { p_group:id, p_rules:card.querySelector('.rtext').value, p_date:card.querySelector('.rdate').value || null });
+      b.textContent = 'Salvate ✔'; setTimeout(() => b.textContent = 'Salva regole', 2000); return; }
+    if (a === 'blocca') { const x = card.querySelector('.ea').value, y = card.querySelector('.eb').value;
+      if (x === y) throw new Error('Scegli due persone diverse');
+      await admin('admin_add_exclusion', { p_a:x, p_b:y }); await carica(); return; }
+    if (a === 'sblocca') { await admin('admin_remove_exclusion', { p_id:id }); await carica(); return; }
     if (a === 'sorteggia' && !confirm('Fare il sorteggio? Poi nessuno potrà più entrare nel gruppo.')) return;
     if (a === 'azzera' && !confirm('Azzerare il sorteggio? Gli abbinamenti attuali andranno persi.')) return;
     if (a === 'elimina' && !confirm('Eliminare il gruppo e tutti i profili?')) return;

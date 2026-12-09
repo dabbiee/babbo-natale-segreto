@@ -55,7 +55,8 @@ async function vaiHome() {
   try {
     ultimo = await rpc('get_me', { p_token: corrente });
     $('stato').innerHTML = `<p>Gruppo <b>${esc(ultimo.group)}</b>: ${ultimo.count} partecipanti. ` +
-      (ultimo.drawn ? 'Il sorteggio è stato fatto ✔' : 'Il sorteggio non è ancora stato fatto: puoi ancora modificare il profilo.') + '</p>';
+      (ultimo.drawn ? 'Il sorteggio è stato fatto ✔' : 'Il sorteggio non è ancora stato fatto: puoi ancora modificare il profilo.') + '</p>' +
+      (ultimo.rules || ultimo.date ? `<div class="card regole"><h3>📜 Regole del gruppo</h3>${ultimo.date ? `<p><b>Scambio dei regali:</b> ${new Date(ultimo.date + 'T12:00').toLocaleDateString('it-IT', { weekday:'long', day:'numeric', month:'long' })}</p>` : ''}${ultimo.rules ? `<p class="testo">${esc(ultimo.rules)}</p>` : ''}<p><small>Budget massimo: 20 €</small></p></div>` : '');
     $('reveal').hidden = !(ultimo.drawn && ultimo.target); $('dest').hidden = true; $('rivela').hidden = false;
     $('dest').innerHTML = ultimo.target ? profiloHtml(ultimo.target) : '';
     $('formMod').innerHTML = campiProfilo(ultimo.profile, false) +
