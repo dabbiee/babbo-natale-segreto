@@ -54,6 +54,7 @@ async function carica() {
         <span class="nome">${m.complete ? '✔' : '⏳'} ${esc(m.name)} <small>(max ${m.budget} €)</small></span>
         <input type="file" accept="image/*" data-foto="${m.id}">
         <button class="mini" data-a="foto" data-id="${m.id}" aria-label="Foto di ${esc(m.name)}">📷</button>
+        ${g.drawn ? '' : `<button class="mini" data-a="scrivi" data-id="${m.id}" aria-label="Scrivi il profilo di ${esc(m.name)}" title="Scrivi il profilo di ${esc(m.name)}">✏️</button>`}
         <button class="mini" data-a="link" data-id="${m.id}" data-n="${esc(m.name)}" aria-label="Link d'accesso per ${esc(m.name)}" title="Link d'accesso per ${esc(m.name)}">🔗</button>
         ${g.drawn ? '' : `<button class="mini" data-a="rimuovi" data-id="${m.id}" aria-label="Rimuovi ${esc(m.name)}">✕</button>`}</li>`).join('') || '<li>Nessuno ancora</li>'}</ul>
       ${g.drawn ? '' : `<div class="aggiungi"><input class="nuovoNome" maxlength="40" placeholder="Aggiungi una persona (es. Pietro)" aria-label="Nome della persona da aggiungere">
@@ -106,6 +107,22 @@ $('elenco').onclick = async e => {
       if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x.name === 'AbortError') return; } }
       try { await navigator.clipboard.writeText(t); b.textContent = '✔'; setTimeout(() => b.textContent = '🔗', 2000); } catch { prompt('Copia e manda questo messaggio:', t); }
       return; }
+    if (a === 'scrivi') {
+      const li = b.closest('li'), aperto = li.nextElementSibling;
+      if (aperto && aperto.classList.contains('modprof')) { aperto.remove(); return; }
+      const p = await admin('admin_get_profile', { p_member: id }) || {};
+      li.insertAdjacentHTML('afterend', `<li class="modprof">
+        <label>Interessi<textarea class="pi" rows="3" maxlength="400" placeholder="Es. libri gialli, trekking, tè">${esc(p.i || '')}</textarea></label>
+        <label>Lista dei desideri <small>(uno per riga, max 5)</small><textarea class="pw" rows="4" maxlength="500">${esc((p.w || []).join('\n'))}</textarea></label>
+        <label>Budget massimo (€)<input class="pb" type="number" min="5" max="20" value="${p.b || 20}"></label>
+        <label>Allergie / cose da evitare<input class="pe" maxlength="120" value="${esc(p.e || '')}"></label>
+        <button class="primary" data-a="salvaProf" data-id="${id}">Salva profilo</button> <button data-a="chiudiProf">Chiudi</button></li>`);
+      li.nextElementSibling.querySelector('.pi').focus(); return; }
+    if (a === 'chiudiProf') { b.closest('li').remove(); return; }
+    if (a === 'salvaProf') { const f = b.closest('li');
+      const prof = { i: f.querySelector('.pi').value, w: f.querySelector('.pw').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 5),
+        b: Math.min(20, Math.max(5, +f.querySelector('.pb').value || 20)), e: f.querySelector('.pe').value };
+      await admin('admin_update_profile', { p_member: id, p_profile: prof }); await carica(); return; }
     if (a === 'foto') { card.querySelector(`input[data-foto="${id}"]`).click(); return; }
     if (a === 'regole') { await admin('admin_set_rules', { p_group:id, p_rules:card.querySelector('.rtext').value, p_date:card.querySelector('.rdate').value || null });
       b.textContent = 'Salvate ✔'; setTimeout(() => b.textContent = 'Salva regole', 2000); return; }

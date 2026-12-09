@@ -8,7 +8,7 @@ Gli abbinamenti restano segreti: nemmeno l'admin può leggerli.
 ## Configurazione (una volta, circa 10 minuti, gratis)
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (piano Free).
-2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`, poi `backend/002_regole_coppie.sql` `backend/003_foto.sql` `backend/004_voti.sql` `backend/005_tavernetta.sql` e `backend/006_link_accesso.sql`.
+2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`, poi `backend/002_regole_coppie.sql` `backend/003_foto.sql` `backend/004_voti.sql` `backend/005_tavernetta.sql` `backend/006_link_accesso.sql` e `backend/007_admin_profilo.sql`.
 3. **Authentication → Providers → Email**: lascia attivo, ma disattiva "Allow new users to sign up".
 4. **Authentication → Users → Add user**: crea il *tuo* utente (email + password, "Auto confirm").
 5. Nel SQL Editor autorizzati come admin (con la tua email):
@@ -49,5 +49,5 @@ L'app sarà su `https://<utente>.github.io/babbo-natale-segreto/`, l'area organi
 
 ## Persone create dall'admin (link d'accesso)
 Nell'area admin, se il gruppo non è ancora sorteggiato, puoi **+ Aggiungi persona** e creare il profilo di qualcuno.
-Con il pulsante 🔗 accanto a un nome generi un **link personale** da mandargli (WhatsApp ecc.): aprendolo, quella persona entra direttamente nel suo profilo sul proprio telefono.
+Con ✏️ puoi scrivere tu interessi, desideri, budget e allergie (fino al sorteggio). Con il pulsante 🔗 accanto a un nome generi un **link personale** da mandargli (WhatsApp ecc.): aprendolo, quella persona entra direttamente nel suo profilo sul proprio telefono.
 Il link vale una volta sola e scade dopo 30 giorni. Quando viene usato, il vecchio accesso (per esempio quello sul telefono dell'admin) smette di funzionare, così il profilo resta solo suo.

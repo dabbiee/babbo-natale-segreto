@@ -258,3 +258,5 @@ details.gruppo{padding:0;border-top:2px solid #f0e0bd;overflow:hidden}
 .aggiungi input{margin-top:0;flex:1}
 .aggiungi button{margin:0;flex:none}
 .benvenuto{background:#f4fbf3;border:2px solid #bfe3c3;border-radius:14px;padding:10px 12px}
+.membri li.modprof{display:block;background:#fffaf0;border:2px dashed #efd9a8;border-radius:14px;padding:10px 12px;margin:6px 0}
+.membri li.modprof label{display:block;margin:6px 0}
