@@ -115,7 +115,7 @@ function scegliTema(p) {
 
 const CAPPELLO = `<svg class="cappello" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 78 C30 30 70 6 104 26 C92 36 86 52 88 74 Z" fill="#d22a33"/><path d="M60 14 C80 6 98 12 104 26" fill="none" stroke="#a51d25" stroke-width="3"/><rect x="6" y="70" width="92" height="22" rx="11" fill="#fff"/><circle cx="106" cy="28" r="12" fill="#fff"/></svg>`;
 
-function cartolinaHtml(t, quando) {
+function cartolinaHtml(t, quando, o = {}) {
   const tema = scegliTema(t.profile), P = t.profile;
   const pos = [[6,8],[82,6],[12,44],[88,40],[4,78],[84,80],[46,4],[50,90],[28,24],[70,60]];
   const deco = pos.map(([x,y],i) => `<b style="left:${x}%;top:${y}%;animation-delay:${-i*.5}s">${tema.deco[i % tema.deco.length]}</b>`).join('');
@@ -124,7 +124,7 @@ function cartolinaHtml(t, quando) {
     <div class="deco" aria-hidden="true">${deco}</div>
     <span class="tema">${tema.ico} ${esc(tema.nome)}</span>
     <div class="ritratto">${ritratto}${CAPPELLO}<span class="icona" aria-hidden="true">${tema.ico}</span></div>
-    <p class="intro">Quest'anno sei il Babbo Natale segreto di</p>
+    <p class="intro">${esc(o.intro || 'Quest\'anno sei il Babbo Natale segreto di')}</p>
     <div class="nome">${esc(t.name)}</div>
     <p class="motto">${esc(tema.motto)}</p>
     <div class="foglio">
@@ -134,6 +134,6 @@ function cartolinaHtml(t, quando) {
       ${P.e ? `<p><b>⚠️ Da evitare:</b> ${esc(P.e)}</p>` : ''}
       ${quando ? `<p><b>📅 Scambio:</b> ${esc(quando)}</p>` : ''}
     </div>
-    <p class="firma">Buon Natale! 🎅</p>
+    <p class="firma">${esc(o.firma || 'Buon Natale! 🎅')}</p>
   </div>`;
 }

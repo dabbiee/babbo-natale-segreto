@@ -52,7 +52,7 @@ $('formJoin').onsubmit = async e => {
     if (fotoNuova) { try { await rpc('set_photo', { p_token:r.token, p_photo:fotoNuova }); } catch {} }
     miei.push({ token:r.token, group:r.group, name:$('nome').value.trim() }); salva();
     history.replaceState(null, '', location.pathname);
-    corrente = r.token; await vaiHome();
+    corrente = r.token; await vaiHome(); $('mia').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (x) { errore(x.message); } finally { bt.disabled = false; }
 };
 
@@ -70,9 +70,14 @@ async function vaiHome() {
     $('reveal').hidden = !(ultimo.drawn && ultimo.target);
     $('dest').innerHTML = ultimo.target ? cartolinaHtml(ultimo.target, dataBella(ultimo.date)) : '';
     $('busta').hidden = visto; $('dest').hidden = !visto; $('busta').classList.remove('aperta');
-    $('formMod').innerHTML = campiProfilo(ultimo.profile, false, ultimo.photo, ultimo.name) +
+    $('mia').innerHTML = cartolinaHtml({ name: ultimo.name, profile: ultimo.profile, photo: ultimo.photo }, dataBella(ultimo.date),
+      { intro: 'La cartolina di Natale di', firma: 'Buon Natale! 🎅' });
+    $('formMod').hidden = true; $('modifica').hidden = false;
+    $('formMod').innerHTML = '<h2>Modifica</h2>' + campiProfilo(ultimo.profile, false, ultimo.photo, ultimo.name) +
       (ultimo.drawn ? '<p><small>Interessi e desideri sono bloccati dopo il sorteggio, la foto puoi ancora cambiarla.</small></p><button class="primary" type="submit">Salva foto</button>'
-                    : '<button class="primary" type="submit">Salva modifiche</button>') + '<p id="saved" class="ok" hidden>Salvato ✔</p>';
+                    : '<button class="primary" type="submit">Salva modifiche</button>') +
+      '<button type="button" id="annullaMod">Annulla</button><p id="saved" class="ok" hidden>Salvato ✔</p>';
+    $('annullaMod').onclick = () => { $('formMod').hidden = true; $('modifica').hidden = false; $('mia').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (ultimo.drawn) $('formMod').querySelectorAll('textarea,input:not([type=file])').forEach(x => x.disabled = true);
     disegnaGara();
     collegaCampi(ultimo.name);
@@ -124,6 +129,7 @@ function disegnaGara() {
     try { await rpc('vote_gift', { p_token: corrente, p_stars: +b.dataset.voto }); ultimo = await rpc('get_me', { p_token: corrente }); disegnaGara(); }
     catch (x) { errore(x.message); } });
 }
+$('modifica').onclick = () => { $('formMod').hidden = false; $('modifica').hidden = true; $('formMod').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('gruppi').onchange = () => { corrente = $('gruppi').value; vaiHome(); };
 function apriBusta() {
   const b = $('busta'); if (b.classList.contains('aperta')) return;
@@ -138,7 +144,7 @@ $('formMod').onsubmit = async e => {
   try {
     if (!ultimo.drawn) await rpc('update_profile', { p_token: corrente, p_profile: leggi() });
     if (fotoNuova !== undefined) await rpc('set_photo', { p_token: corrente, p_photo: fotoNuova || null });
-    $('saved').hidden = false; setTimeout(() => vaiHome(), 900);
+    $('saved').hidden = false; setTimeout(async () => { await vaiHome(); $('mia').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 700);
   } catch (x) { errore(x.message); }
 };
 
