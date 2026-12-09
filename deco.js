@@ -137,3 +137,49 @@ function cartolinaHtml(t, quando, o = {}) {
     <p class="firma">${esc(o.firma || 'Buon Natale! 🎅')}</p>
   </div>`;
 }
+
+/* ---- condividi la propria cartolina come immagine ---- */
+const HTML2CANVAS = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+let h2cPronto = null;
+function caricaH2c() {
+  if (window.html2canvas) return Promise.resolve();
+  if (!h2cPronto) h2cPronto = new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = HTML2CANVAS; s.onload = ok;
+    s.onerror = () => { h2cPronto = null; ko(new Error('Serve la connessione per creare l\'immagine')); };
+    document.head.appendChild(s);
+  });
+  return h2cPronto;
+}
+async function cartolinaInImmagine(el) {
+  await caricaH2c();
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const box = document.createElement('div');
+  box.className = 'scatto';
+  box.style.cssText = 'position:fixed;left:-9999px;top:0;width:380px;padding:14px;background:#0a241b';
+  const copia = el.cloneNode(true);
+  // il cappello SVG diventa un'immagine: html2canvas taglia gli SVG ruotati
+  copia.querySelectorAll('svg.cappello').forEach(svg => {
+    const img = document.createElement('img'); img.className = 'cappello'; img.alt = '';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="100" '));
+    svg.replaceWith(img);
+  });
+  box.appendChild(copia);
+  await Promise.all([...copia.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  document.body.appendChild(box);
+  try {
+    const c = await window.html2canvas(box, { backgroundColor: '#0a241b', scale: 3, useCORS: true, logging: false });
+    return await new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Immagine non creata')), 'image/png'));
+  } finally { box.remove(); }
+}
+async function condividiCartolina(el, nome) {
+  const blob = await cartolinaInImmagine(el);
+  const file = new File([blob], `cartolina-${String(nome || 'babbo').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`, { type: 'image/png' });
+  const testo = 'La mia cartolina del Babbo Natale Segreto 🎅🎁';
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Babbo Natale Segreto', text: testo }); return 'condivisa'; }
+    catch (e) { if (e.name === 'AbortError') return 'annullata'; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  return 'scaricata';
+}

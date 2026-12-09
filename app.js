@@ -72,12 +72,12 @@ async function vaiHome() {
     $('busta').hidden = visto; $('dest').hidden = !visto; $('busta').classList.remove('aperta');
     $('mia').innerHTML = cartolinaHtml({ name: ultimo.name, profile: ultimo.profile, photo: ultimo.photo }, dataBella(ultimo.date),
       { intro: 'La cartolina di Natale di', firma: 'Buon Natale! 🎅' });
-    $('formMod').hidden = true; $('modifica').hidden = false;
+    $('formMod').hidden = true; $('modifica').hidden = false; $('condividi').hidden = false;
     $('formMod').innerHTML = '<h2>Modifica</h2>' + campiProfilo(ultimo.profile, false, ultimo.photo, ultimo.name) +
       (ultimo.drawn ? '<p><small>Interessi e desideri sono bloccati dopo il sorteggio, la foto puoi ancora cambiarla.</small></p><button class="primary" type="submit">Salva foto</button>'
                     : '<button class="primary" type="submit">Salva modifiche</button>') +
       '<button type="button" id="annullaMod">Annulla</button><p id="saved" class="ok" hidden>Salvato ✔</p>';
-    $('annullaMod').onclick = () => { $('formMod').hidden = true; $('modifica').hidden = false; $('mia').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    $('annullaMod').onclick = () => { $('formMod').hidden = true; $('modifica').hidden = false; $('condividi').hidden = false; $('mia').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (ultimo.drawn) $('formMod').querySelectorAll('textarea,input:not([type=file])').forEach(x => x.disabled = true);
     disegnaGara();
     collegaCampi(ultimo.name);
@@ -129,7 +129,15 @@ function disegnaGara() {
     try { await rpc('vote_gift', { p_token: corrente, p_stars: +b.dataset.voto }); ultimo = await rpc('get_me', { p_token: corrente }); disegnaGara(); }
     catch (x) { errore(x.message); } });
 }
-$('modifica').onclick = () => { $('formMod').hidden = false; $('modifica').hidden = true; $('formMod').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('condividi').onclick = async () => {
+  const b = $('condividi'), t = b.textContent; errore(''); b.disabled = true; b.textContent = '⏳ Preparo…';
+  try {
+    const r = await condividiCartolina($('mia').querySelector('.cartolina'), ultimo && ultimo.name);
+    b.textContent = r === 'scaricata' ? '✔ Immagine salvata' : r === 'condivisa' ? '✔ Condivisa' : t;
+  } catch (x) { errore(x.message); b.textContent = t; }
+  finally { b.disabled = false; setTimeout(() => b.textContent = t, 2500); }
+};
+$('modifica').onclick = () => { $('formMod').hidden = false; $('modifica').hidden = true; $('condividi').hidden = true; $('formMod').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('gruppi').onchange = () => { corrente = $('gruppi').value; vaiHome(); };
 function apriBusta() {
   const b = $('busta'); if (b.classList.contains('aperta')) return;
