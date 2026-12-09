@@ -1,41 +1,120 @@
-:root{color-scheme:light only;--rosso:#b3261e;--verde:#14231b;--oro:#e8c15a;--carta:#fffaf0;--ink:#1d1d1b}
+/* Babbo Natale Segreto: tema natalizio. Carta crema su notte verde, rosso bacca, oro, lucine e neve. */
+:root{color-scheme:light only;--rosso:#c0262d;--rosso-sc:#8e1720;--verde:#0f3d2e;--notte:#0a241b;--oro:#e2b44b;
+  --oro-ch:#f6dc8f;--carta:#fffaf0;--ink:#2a1d14;--muted:#7a6a58;
+  --titolo:"Mountains of Christmas","Georgia",serif;--testo:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;font:17px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--verde);color:var(--ink);
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);min-height:100vh}
-header{padding:16px 16px 0;color:var(--carta)}
-h1{margin:0 0 12px;font-size:1.4rem}
-nav{display:flex;gap:8px}
-nav button{flex:1;padding:10px;border:0;border-radius:12px 12px 0 0;background:#ffffff22;color:var(--carta);font:inherit}
-nav button.on{background:var(--carta);color:var(--rosso);font-weight:700}
-main{background:var(--carta);margin:0 16px 24px;padding:18px;border-radius:0 0 16px 16px;max-width:560px;margin-inline:auto}
-@media(max-width:600px){main{margin:0 0 0;border-radius:0}}
-label{display:block;margin:0 0 16px;font-weight:600}
-small{font-weight:400;color:#666}
-input,textarea{width:100%;margin-top:6px;padding:12px;border:1.5px solid #cdbfa0;border-radius:10px;font:inherit;background:#fff}
-input[type=range]{padding:0;accent-color:var(--rosso)}
-button{font:inherit;padding:12px 16px;border-radius:10px;border:1.5px solid var(--rosso);background:#fff;color:var(--rosso);margin:4px 4px 4px 0}
-button.primary{background:var(--rosso);color:#fff}
-.ok{color:#1b6b3a;font-weight:600}
-#installbox{background:#fff3cf;border:1.5px solid var(--oro);border-radius:12px;padding:12px;margin-bottom:16px}
-#lista{padding-left:20px}
-.card{background:#fff;border:1.5px solid var(--oro);border-radius:12px;padding:14px;margin:12px 0}
-.card h3{margin:0 0 6px}
-.reveal{background:var(--rosso);color:#fff;border-radius:14px;padding:16px;margin-bottom:18px}
-.reveal button{background:#fff}
-pre{white-space:pre-wrap;margin:6px 0}
-select{width:100%;margin-top:6px;padding:12px;border:1.5px solid #cdbfa0;border-radius:10px;font:inherit;background:#fff}
-.err{background:#fde8e6;color:#8a1c14;border:1.5px solid #e9a8a3;border-radius:10px;padding:10px;font-weight:600}
-footer{text-align:center;padding:12px}footer a{color:#e8c15a}
-h2{font-size:1.15rem;margin:20px 0 8px}
-button:disabled{opacity:.5}
+html{background:var(--notte)}
+body{margin:0;min-height:100vh;font:17px/1.5 var(--testo);color:var(--ink);
+  background:radial-gradient(1200px 600px at 50% -200px,#1f6b4d 0%,transparent 70%),
+    radial-gradient(circle at 20% 30%,rgba(255,255,255,.05) 0 2px,transparent 3px) 0 0/80px 80px,
+    radial-gradient(circle at 70% 60%,rgba(255,255,255,.04) 0 1.5px,transparent 2.5px) 0 0/60px 60px,
+    linear-gradient(var(--verde),var(--notte) 60%);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:hidden}
 
-/* testo sempre leggibile: alcuni telefoni in modalità scura colorano da soli il testo dei campi */
-input,textarea,select{color:#1d1d1b !important;-webkit-text-fill-color:#1d1d1b;background-color:#fff !important;caret-color:#b3261e;opacity:1}
-input::placeholder,textarea::placeholder{color:#8a8172;-webkit-text-fill-color:#8a8172;opacity:1}
-input:disabled,textarea:disabled{color:#55504a !important;-webkit-text-fill-color:#55504a;background-color:#f3eee4 !important}
-input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#1d1d1b}
-main{color:#1d1d1b}
-details{border-top:1px solid #e6dcc6;padding:10px 0}
-summary{cursor:pointer;padding:4px 0}
-.coppia{display:flex;gap:8px;align-items:center}.coppia select{flex:1;margin-top:0}
+/* lucine */
+.lucine{display:flex;justify-content:space-around;height:26px;margin:0 -10px;position:relative}
+.lucine::before{content:"";position:absolute;left:0;right:0;top:-14px;height:24px;border-bottom:2px solid #263d2f;border-radius:0 0 50% 50%/0 0 100% 100%}
+.lucine i{width:11px;height:17px;border-radius:50%;margin-top:6px;position:relative;animation:brilla 1.6s infinite alternate}
+.lucine i::before{content:"";position:absolute;left:3px;top:-5px;width:5px;height:6px;background:#3b4a3f;border-radius:2px}
+.lucine i:nth-child(4n+1){background:#ff4d4d;box-shadow:0 2px 14px #ff4d4d}
+.lucine i:nth-child(4n+2){background:#ffd54a;box-shadow:0 2px 14px #ffd54a;animation-delay:.4s}
+.lucine i:nth-child(4n+3){background:#55d38a;box-shadow:0 2px 14px #55d38a;animation-delay:.8s}
+.lucine i:nth-child(4n){background:#5ab8ff;box-shadow:0 2px 14px #5ab8ff;animation-delay:1.2s}
+@keyframes brilla{from{opacity:.45;filter:saturate(.6)}to{opacity:1}}
+
+/* neve */
+#neve{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#neve span{position:absolute;top:-12px;color:#fff;opacity:.8;animation:cade linear infinite;text-shadow:0 0 4px rgba(255,255,255,.6)}
+@keyframes cade{to{transform:translate3d(var(--dx,30px),110vh,0) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#neve,.lucine i{animation:none!important;display:none}}
+
+header{position:relative;z-index:1;text-align:center;color:var(--carta);padding:6px 16px 18px}
+h1{font-family:var(--titolo);font-weight:700;font-size:2.4rem;line-height:1.05;margin:6px 0 2px;
+  text-shadow:0 2px 0 var(--rosso-sc),0 4px 18px rgba(0,0,0,.5)}
+header p{margin:0;color:var(--oro-ch);font-size:.95rem;letter-spacing:.04em}
+
+main{position:relative;z-index:1;background:var(--carta);max-width:560px;margin:0 auto 24px;padding:22px 18px;border-radius:22px;color:var(--ink);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 2px #fff,inset 0 0 0 4px var(--oro);
+  background-image:radial-gradient(circle at 100% 0,rgba(192,38,45,.07) 0 120px,transparent 121px),radial-gradient(circle at 0 100%,rgba(15,61,46,.07) 0 140px,transparent 141px)}
+main::before{content:"🎀";position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:36px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+@media(max-width:600px){main{margin:0 10px 18px}}
+
+h2{font-family:var(--titolo);font-size:1.6rem;color:var(--rosso);margin:18px 0 8px;line-height:1.1}
+h3{margin:0 0 6px}
+label{display:block;margin:0 0 16px;font-weight:700;color:var(--verde)}
+small{font-weight:400;color:var(--muted)}
+input,textarea,select{display:block;width:100%;margin-top:6px;padding:12px 14px;border:2px solid #ead9b6;border-radius:14px;font:inherit;font-weight:500;
+  color:#2a1d14 !important;-webkit-text-fill-color:#2a1d14;background-color:#fff !important;caret-color:var(--rosso);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--oro);box-shadow:0 0 0 4px rgba(226,180,75,.25)}
+input::placeholder,textarea::placeholder{color:#a89780;-webkit-text-fill-color:#a89780;opacity:1}
+input:disabled,textarea:disabled{color:#6b5f52 !important;-webkit-text-fill-color:#6b5f52;background-color:#f6efe1 !important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #fff inset;-webkit-text-fill-color:#2a1d14}
+input[type=range]{padding:0;border:0;box-shadow:none;accent-color:var(--rosso);background:transparent !important}
+
+button{font:inherit;font-weight:700;padding:11px 18px;border-radius:999px;border:2px solid var(--rosso);background:#fff;color:var(--rosso);margin:4px 6px 4px 0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+button.primary{background:linear-gradient(180deg,#e0353d,var(--rosso) 55%,var(--rosso-sc));color:#fff;border-color:var(--rosso-sc);
+  box-shadow:0 4px 0 var(--rosso-sc),0 8px 18px rgba(192,38,45,.35)}
+button.primary:active{box-shadow:0 1px 0 var(--rosso-sc)}
+button.mini{padding:4px 10px;font-size:.85rem;border-width:1.5px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.ok{color:#1b6b3a;font-weight:700}
+.err{background:#fde8e6;color:#8a1c14;border:2px solid #e9a8a3;border-radius:14px;padding:10px 12px;font-weight:700}
+#installbox{background:linear-gradient(135deg,#fff3cf,#ffe9b0);border:2px dashed var(--oro);border-radius:16px;padding:12px;margin-bottom:16px}
+.card{background:#fff;border:2px solid #f0e0bd;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 6px 18px rgba(80,50,10,.08)}
+.regole{background:linear-gradient(180deg,#fff,#fff8e8);border-color:var(--oro)}
 .regole .testo{white-space:pre-wrap}
+footer{position:relative;z-index:1;text-align:center;padding:10px 12px 26px}
+footer a{color:var(--oro-ch);font-weight:700}
+details{border-top:2px dashed #efe2c6;padding:10px 0}
+summary{cursor:pointer;padding:4px 0;font-weight:700;color:var(--verde)}
+.coppia{display:flex;gap:8px;align-items:center}.coppia select{flex:1;margin-top:0}
+ul{padding-left:20px}
+
+/* foto profilo */
+.avatar{width:46px;height:46px;border-radius:50%;object-fit:cover;border:3px solid var(--oro);background:#f3e7cc;display:inline-grid;place-items:center;font-weight:800;color:var(--rosso);flex:none;vertical-align:middle}
+.avatar.big{width:96px;height:96px;font-size:2rem}
+.fotobox{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.fotobox input[type=file]{display:none}
+.chi{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.membri{list-style:none;padding:0;margin:8px 0}
+.membri li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #efe2c6}
+.membri li .nome{flex:1}
+.membri input[type=file]{display:none}
+
+/* busta + cartolina */
+.busta{position:relative;width:min(320px,90%);aspect-ratio:3/2;margin:18px auto 56px;cursor:pointer;perspective:800px}
+.busta .corpo{position:absolute;inset:0;background:linear-gradient(135deg,#d73b40,var(--rosso-sc));border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.busta .corpo::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(32deg,transparent 49.5%,rgba(0,0,0,.18) 50%,transparent 51%),linear-gradient(-32deg,transparent 49.5%,rgba(0,0,0,.18) 50%,transparent 51%)}
+.busta .aletta{position:absolute;left:0;right:0;top:0;height:60%;background:linear-gradient(180deg,#e2484d,#b51f27);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;border-radius:10px 10px 0 0;z-index:2}
+.busta .sigillo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:3;width:62px;height:62px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,var(--oro-ch),var(--oro) 60%,#a77a1d);display:grid;place-items:center;font-size:28px;box-shadow:0 3px 8px rgba(0,0,0,.35);transition:opacity .3s}
+.busta .tocca{position:absolute;bottom:-34px;left:0;right:0;text-align:center;font-weight:800;color:var(--rosso);animation:pulsa 1.2s infinite}
+@keyframes pulsa{50%{transform:scale(1.06)}}
+.busta.aperta .aletta{transform:rotateX(180deg)}
+.busta.aperta .sigillo,.busta.aperta .tocca{opacity:0}
+.busta:not(.aperta){animation:dondola 2.4s ease-in-out infinite}
+@keyframes dondola{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+
+.cartolina{position:relative;overflow:hidden;border-radius:22px;padding:26px 20px 22px;text-align:center;color:#fff;margin:10px 0 18px;
+  background:var(--sfondo,linear-gradient(160deg,#145a41,#0a2e22));box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.35),inset 0 0 0 7px var(--bordo,var(--oro));
+  animation:esce .9s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes esce{from{transform:translateY(40px) scale(.85) rotate(-4deg);opacity:0}}
+.cartolina .deco{position:absolute;inset:0;pointer-events:none;opacity:.22;font-size:26px;line-height:1}
+.cartolina .deco b{position:absolute;font-weight:400;animation:galleggia 5s ease-in-out infinite}
+@keyframes galleggia{50%{transform:translateY(-8px) rotate(8deg)}}
+.cartolina > *{position:relative}
+.cartolina .tema{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px;font-weight:800;font-size:.9rem;letter-spacing:.03em}
+.cartolina .ritratto{position:relative;width:150px;height:150px;margin:22px auto 10px}
+.cartolina .ritratto img,.cartolina .ritratto .iniziale{width:150px;height:150px;border-radius:50%;object-fit:cover;border:6px solid var(--bordo,var(--oro));box-shadow:0 8px 24px rgba(0,0,0,.4);background:#fff3da;display:grid;place-items:center;font:800 3.4rem var(--testo);color:var(--rosso)}
+.cartolina .cappello{position:absolute;top:-34px;right:-14px;width:96px;transform:rotate(18deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.cartolina .icona{position:absolute;bottom:-6px;left:-6px;font-size:42px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+.cartolina .intro{margin:6px 0 0;font-weight:700;opacity:.95}
+.cartolina .nome{font-family:var(--titolo);font-size:2.6rem;font-weight:700;margin:2px 0 4px;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.cartolina .motto{font-style:italic;margin:0 0 14px;opacity:.95}
+.cartolina .foglio{background:var(--carta);color:var(--ink);border-radius:16px;padding:14px 16px;text-align:left;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.cartolina .foglio p{margin:4px 0}
+.cartolina .foglio ul{margin:4px 0 8px}
+.cartolina .firma{margin:14px 0 0;font-family:var(--titolo);font-size:1.4rem}

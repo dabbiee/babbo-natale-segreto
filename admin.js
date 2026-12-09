@@ -36,8 +36,11 @@ async function carica() {
     return `<div class="card" data-g="${g.id}"><h3>${esc(g.name)} ${g.drawn ? '✅ sorteggiato' : ''}</h3>
       <p>Chiave: <b>${esc(g.key)}</b> <button data-a="copia" data-k="${esc(g.key)}">Copia invito</button></p>
       <p>${g.members.length} partecipanti, ${ok} con profilo completo</p>
-      <ul>${g.members.map(m => `<li>${m.complete ? '✔' : '⏳'} ${esc(m.name)} (max ${m.budget} €)
-        ${g.drawn ? '' : `<button data-a="rimuovi" data-id="${m.id}" aria-label="Rimuovi">✕</button>`}</li>`).join('') || '<li>Nessuno ancora</li>'}</ul>
+      <ul class="membri">${g.members.map(m => `<li>${avatarHtml(m.photo, m.name)}
+        <span class="nome">${m.complete ? '✔' : '⏳'} ${esc(m.name)} <small>(max ${m.budget} €)</small></span>
+        <input type="file" accept="image/*" data-foto="${m.id}">
+        <button class="mini" data-a="foto" data-id="${m.id}" aria-label="Foto di ${esc(m.name)}">📷</button>
+        ${g.drawn ? '' : `<button class="mini" data-a="rimuovi" data-id="${m.id}" aria-label="Rimuovi ${esc(m.name)}">✕</button>`}</li>`).join('') || '<li>Nessuno ancora</li>'}</ul>
 
       <details ${g.rules || g.date ? '' : 'open'}><summary><b>📜 Regole del gruppo</b></summary>
         <label>Data dello scambio<input type="date" class="rdate" value="${esc(g.date || '')}"></label>
@@ -66,6 +69,7 @@ $('elenco').onclick = async e => {
       if (navigator.share) { try { await navigator.share({ text:t }); return; } catch(x){ if (x.name==='AbortError') return; } }
       try { await navigator.clipboard.writeText(t); b.textContent = 'Copiato ✔'; } catch { prompt('Copia:', t); } return; }
     const card = b.closest('.card');
+    if (a === 'foto') { card.querySelector(`input[data-foto="${id}"]`).click(); return; }
     if (a === 'regole') { await admin('admin_set_rules', { p_group:id, p_rules:card.querySelector('.rtext').value, p_date:card.querySelector('.rdate').value || null });
       b.textContent = 'Salvate ✔'; setTimeout(() => b.textContent = 'Salva regole', 2000); return; }
     if (a === 'blocca') { const x = card.querySelector('.ea').value, y = card.querySelector('.eb').value;
@@ -83,6 +87,11 @@ $('elenco').onclick = async e => {
 $('formGruppo').onsubmit = async e => { e.preventDefault(); errore('');
   try { await admin('admin_create_group', { p_name:$('gnome').value, p_key:$('gchiave').value || null });
     $('gnome').value = $('gchiave').value = ''; await carica(); } catch (x) { errore(x.message); } };
+$('elenco').onchange = async e => {
+  const f = e.target.closest('input[type=file][data-foto]'); if (!f || !f.files[0]) return; errore('');
+  try { const foto = await fotoDaFile(f.files[0]); await admin('admin_set_photo', { p_member: f.dataset.foto, p_photo: foto }); await carica(); }
+  catch (x) { errore(x.message); }
+};
 $('aggiorna').onclick = () => carica().catch(x => errore(x.message));
 $('esci').onclick = esci;
 

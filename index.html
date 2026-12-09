@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Babbo Natale Segreto</title>
 <meta name="description" content="Entra nel tuo gruppo con la chiave, crea il profilo e scopri a chi fare il regalo (max 20 €).">
-<meta name="theme-color" content="#b3261e">
+<meta name="theme-color" content="#0f3d2e">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,10 +14,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Babbo Segreto">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>🎅 Babbo Natale Segreto</h1></header>
+<div class="lucine" aria-hidden="true"></div>
+<header>
+  <h1>Babbo Natale Segreto</h1>
+  <p>🎅 regali col cuore, fino a 20 € 🎁</p>
+</header>
 <main>
   <div id="installbox" hidden>
     <span id="installtxt"></span>
@@ -29,10 +36,15 @@
     <label>I tuoi gruppi
       <select id="gruppi"></select>
     </label>
+    <div class="chi" id="io"></div>
     <div id="stato"></div>
     <div id="reveal" hidden>
-      <button id="rivela" class="primary">🎁 Scopri a chi fai il regalo</button>
-      <div id="dest" class="card" hidden></div>
+      <h2 style="text-align:center">Hai posta da Babbo Natale!</h2>
+      <div class="busta" id="busta" role="button" tabindex="0" aria-label="Apri la busta">
+        <div class="corpo"></div><div class="aletta"></div><div class="sigillo">🎅</div>
+        <div class="tocca">Tocca per aprire ✨</div>
+      </div>
+      <div id="dest" hidden></div>
     </div>
     <h2>Il mio profilo</h2>
     <form id="formMod"></form>
@@ -46,7 +58,7 @@
         <input id="chiave" required maxlength="24" autocapitalize="characters" placeholder="Es. NATALE24">
       </label>
       <div id="campi"></div>
-      <button class="primary" type="submit">Entra nel gruppo</button>
+      <button class="primary" type="submit">Entra nel gruppo 🎄</button>
     </form>
     <button id="annulla" hidden>Annulla</button>
   </section>
@@ -54,6 +66,7 @@
 <footer><a href="admin.html">Area organizzatore</a></footer>
 <script src="config.js"></script>
 <script src="api.js"></script>
+<script src="deco.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
