@@ -8,7 +8,7 @@ Gli abbinamenti restano segreti: nemmeno l'admin può leggerli.
 ## Configurazione (una volta, circa 10 minuti, gratis)
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (piano Free).
-2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`, poi `backend/002_regole_coppie.sql` e `backend/003_foto.sql`.
+2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`, poi `backend/002_regole_coppie.sql` `backend/003_foto.sql` e `backend/004_voti.sql`.
 3. **Authentication → Providers → Email**: lascia attivo, ma disattiva "Allow new users to sign up".
 4. **Authentication → Users → Add user**: crea il *tuo* utente (email + password, "Auto confirm").
 5. Nel SQL Editor autorizzati come admin (con la tua email):
@@ -39,3 +39,9 @@ L'app sarà su `https://<utente>.github.io/babbo-natale-segreto/`, l'area organi
 - Ogni partecipante ha un token segreto salvato sul suo telefono; chi non lo ha non può leggere né modificare nulla.
 - Il budget e la lunghezza dei testi sono imposti anche dal server.
 - Gruppi diversi non si mescolano: ogni persona vede solo il proprio gruppo.
+
+## Dopo lo scambio: voti e classifica
+
+1. Ognuno scrive nell'app **che regalo ha fatto e quanto ha speso**. L'app calcola l'**affinità** (1-3 🎯): 3 se il regalo è nella lista dei desideri, 2 se c'entra con gli interessi, 1 altrimenti; un punto in meno se si sfora il budget.
+2. Dall'area organizzatore premi **Apri le votazioni**: ognuno scopre chi era il suo Babbo Natale segreto e vota il regalo ricevuto da 1 a 4 🎁.
+3. Premi **Pubblica la classifica**: punteggio = affinità + voto (massimo 7).

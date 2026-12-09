@@ -55,6 +55,16 @@ async function carica() {
           `<div class="coppia"><select class="ea">${opz}</select><span>↔</span><select class="eb">${opz}</select></div>
            <button data-a="blocca" data-id="${g.id}">Blocca coppia</button>`}</details>
 
+      ${g.drawn ? (() => { const n = g.members.length, fatti = g.members.filter(m => m.gift_done).length, voti = g.members.filter(m => m.voted).length;
+        const FASI = { raccolta: '🎁 Raccolta regali', voto: '⭐ Votazioni aperte', classifica: '🏆 Classifica pubblicata' };
+        return `<div class="fase"><p><b>Fase:</b> ${FASI[g.phase]}</p>
+          <p>🎁 ${fatti}/${n} hanno scritto il regalo · ⭐ ${voti}/${n} hanno votato</p>
+          ${g.phase === 'raccolta' ? `<button class="primary" data-a="fase" data-f="voto" data-id="${g.id}">⭐ Apri le votazioni</button>` : ''}
+          ${g.phase === 'voto' ? `<button class="primary" data-a="fase" data-f="classifica" data-id="${g.id}">🏆 Pubblica la classifica</button>
+             <button data-a="fase" data-f="raccolta" data-id="${g.id}">Chiudi le votazioni</button>` : ''}
+          ${g.phase === 'classifica' ? `<button data-a="fase" data-f="voto" data-id="${g.id}">Nascondi classifica</button>
+             <ol class="classifica-admin">${(g.ranking || []).map((r, i) => `<li>${['🥇','🥈','🥉'][i] || ''} <b>${esc(r.name)}</b> — ${r.total} punti <small>(${r.affinity || 0} affinità + ${r.vote || 0} voto${r.gift ? ' · ' + esc(r.gift) : ''})</small></li>`).join('')}</ol>` : ''}
+        </div>`; })() : ''}
       <p>${g.drawn ? `<button data-a="azzera" data-id="${g.id}">Azzera sorteggio</button>`
         : `<button class="primary" data-a="sorteggia" data-id="${g.id}" ${g.members.length < 3 ? 'disabled' : ''}>🎁 Sorteggia${g.members.length < 3 ? ' (min. 3)' : ''}</button>`}
       <button data-a="elimina" data-id="${g.id}">Elimina gruppo</button></p></div>`; }).join('')
@@ -76,8 +86,12 @@ $('elenco').onclick = async e => {
       if (x === y) throw new Error('Scegli due persone diverse');
       await admin('admin_add_exclusion', { p_a:x, p_b:y }); await carica(); return; }
     if (a === 'sblocca') { await admin('admin_remove_exclusion', { p_id:id }); await carica(); return; }
+    if (a === 'fase') {
+      const testi = { voto: 'Aprire le votazioni? Ognuno scoprirà chi era il suo Babbo Natale segreto.', classifica: 'Pubblicare la classifica a tutti?', raccolta: 'Chiudere le votazioni?' };
+      if (!confirm(testi[b.dataset.f] || 'Confermi?')) return;
+      await admin('admin_set_phase', { p_group: id, p_phase: b.dataset.f }); await carica(); return; }
+    if (a === 'azzera' && !confirm('Azzerare il sorteggio? Si perdono abbinamenti, regali dichiarati e voti.')) return;
     if (a === 'sorteggia' && !confirm('Fare il sorteggio? Poi nessuno potrà più entrare nel gruppo.')) return;
-    if (a === 'azzera' && !confirm('Azzerare il sorteggio? Gli abbinamenti attuali andranno persi.')) return;
     if (a === 'elimina' && !confirm('Eliminare il gruppo e tutti i profili?')) return;
     if (a === 'rimuovi' && !confirm('Rimuovere questa persona?')) return;
     const fn = { sorteggia:['admin_draw','p_group'], azzera:['admin_reset_draw','p_group'], elimina:['admin_delete_group','p_group'], rimuovi:['admin_remove_member','p_member'] }[a];

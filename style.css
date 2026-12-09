@@ -118,3 +118,21 @@ ul{padding-left:20px}
 .cartolina .foglio p{margin:4px 0}
 .cartolina .foglio ul{margin:4px 0 8px}
 .cartolina .firma{margin:14px 0 0;font-family:var(--titolo);font-size:1.4rem}
+
+/* gara: regalo, voto, classifica */
+.gara{border-color:var(--oro);background:linear-gradient(180deg,#fff,#fffaf0)}
+.punti{background:#f4fbf3;border:2px solid #bfe3c3;border-radius:14px;padding:10px 12px;margin:10px 0 0}
+.punti span{font-size:1.4rem;letter-spacing:2px}
+.stelle{display:flex;justify-content:center;gap:8px;margin:12px 0 6px}
+.stelle button{font-size:2rem;padding:6px 10px;border:2px solid #efe2c6;background:#fff;filter:grayscale(1);opacity:.45;margin:0;border-radius:16px}
+.stelle button.on{filter:none;opacity:1;border-color:var(--oro);background:#fff6dc;transform:scale(1.05)}
+.voto .ok{text-align:center}
+.classifica ol{list-style:none;padding:0;margin:8px 0 0}
+.classifica li{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px dashed #efe2c6}
+.classifica li.podio{background:linear-gradient(90deg,#fff6dc,transparent);border-radius:12px}
+.classifica .pos{width:34px;text-align:center;font-size:1.4rem;font-weight:800;flex:none}
+.classifica .riga{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.classifica .tot{font:700 1.8rem var(--titolo);color:var(--rosso);flex:none}
+.fase{background:#fff8e8;border:2px dashed var(--oro);border-radius:14px;padding:10px 12px;margin:12px 0}
+.fase p{margin:4px 0}
+.classifica-admin{padding-left:18px}

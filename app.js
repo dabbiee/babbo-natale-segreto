@@ -74,11 +74,55 @@ async function vaiHome() {
       (ultimo.drawn ? '<p><small>Interessi e desideri sono bloccati dopo il sorteggio, la foto puoi ancora cambiarla.</small></p><button class="primary" type="submit">Salva foto</button>'
                     : '<button class="primary" type="submit">Salva modifiche</button>') + '<p id="saved" class="ok" hidden>Salvato ✔</p>';
     if (ultimo.drawn) $('formMod').querySelectorAll('textarea,input:not([type=file])').forEach(x => x.disabled = true);
+    disegnaGara();
     collegaCampi(ultimo.name);
   } catch (x) {
     if (/non trovato/i.test(x.message)) { miei = miei.filter(m => m.token !== corrente); salva(); corrente = miei[0]?.token; return miei.length ? vaiHome() : vaiEntra(); }
     errore(x.message);
   }
+}
+/* ---- regalo fatto, voto e classifica ---- */
+const pacchi = n => '🎁'.repeat(n || 0);
+const mirini = n => '🎯'.repeat(n || 0);
+const SPIEGA = { 3: 'era nella sua lista dei desideri!', 2: 'c\'entra con i suoi interessi', 1: 'nessun collegamento con lista o interessi' };
+function disegnaGara() {
+  const u = ultimo, g = $('gara'); let h = '';
+  if (u.drawn && u.target && u.phase !== 'classifica') {
+    const m = u.my_gift;
+    h += `<div class="card gara"><h3>🎁 Il regalo che hai fatto a ${esc(u.target.name)}</h3>
+      <p><small>Scrivilo dopo lo scambio: l'app calcola l'affinità (1-3 🎯) con la sua lista dei desideri e i suoi interessi. Se sfori il budget perdi un punto.</small></p>
+      <form id="formRegalo">
+        <label>Che regalo hai fatto?<input id="regalo" maxlength="200" required value="${esc(m ? m.gift : '')}" placeholder="Es. Un giallo di Camilleri e una tisana"></label>
+        <label>Quanto hai speso? (€)<input id="spesa" type="number" inputmode="decimal" min="0" max="1000" step="0.01" required value="${m ? m.spent : ''}" placeholder="Es. 18.50"></label>
+        <button class="primary" type="submit">${m ? 'Aggiorna' : 'Salva'} il regalo</button>
+      </form>
+      ${m ? `<p class="punti">Affinità: <span>${mirini(m.affinity)}</span> <b>${m.affinity}/3</b><br><small>${SPIEGA[m.affinity]}${+m.spent > +u.target.profile.b ? ' · ⚠️ fuori budget (-1)' : ''}</small></p>` : ''}
+    </div>`;
+  }
+  if (u.phase === 'voto' && u.received) {
+    const r = u.received;
+    h += `<div class="card gara voto"><h3>⭐ Vota il regalo che hai ricevuto</h3>
+      <div class="chi">${avatarHtml(r.photo, r.name)}<div>Il tuo Babbo Natale segreto era <b>${esc(r.name)}</b>!<br>
+      <small>${r.gift ? 'Ti ha regalato: ' + esc(r.gift) : 'Non ha ancora scritto che regalo ti ha fatto.'}</small></div></div>
+      <div class="stelle" role="radiogroup" aria-label="Voto da 1 a 4 pacchi regalo">${[1,2,3,4].map(n =>
+        `<button type="button" role="radio" aria-checked="${r.vote === n}" aria-label="${n} su 4" data-voto="${n}" class="${r.vote >= n ? 'on' : ''}">🎁</button>`).join('')}</div>
+      <p class="ok" id="votato" ${r.vote ? '' : 'hidden'}>Hai dato ${r.vote || 0}/4 pacchi regalo ✔</p></div>`;
+  }
+  if (u.phase === 'classifica' && u.ranking) {
+    const med = ['🥇','🥈','🥉'];
+    h += `<div class="card gara classifica"><h3>🏆 Classifica · ${esc(u.group)}</h3><p><small>Punteggio = affinità (max 3 🎯) + voto di chi ha ricevuto il regalo (max 4 🎁)</small></p>
+      <ol>${u.ranking.map((r, i) => `<li class="${i < 3 ? 'podio' : ''}"><span class="pos">${med[i] || (i + 1) + '°'}</span>${avatarHtml(r.photo, r.name)}
+        <div class="riga"><b>${esc(r.name)}</b>${r.gift ? `<small>${esc(r.gift)}${r.spent != null ? ' · ' + (+r.spent).toFixed(2).replace('.', ',') + ' €' : ''}</small>` : '<small>regalo non dichiarato</small>'}
+        <small>${mirini(r.affinity) || '—'} + ${pacchi(r.vote) || '—'}</small></div><span class="tot">${r.total}</span></li>`).join('')}</ol></div>`;
+  }
+  g.innerHTML = h;
+  const f = $('formRegalo');
+  if (f) f.onsubmit = async e => { e.preventDefault(); errore('');
+    try { await rpc('report_gift', { p_token: corrente, p_gift: $('regalo').value, p_spent: parseFloat(String($('spesa').value).replace(',', '.')) });
+      ultimo = await rpc('get_me', { p_token: corrente }); disegnaGara(); } catch (x) { errore(x.message); } };
+  g.querySelectorAll('[data-voto]').forEach(b => b.onclick = async () => { errore('');
+    try { await rpc('vote_gift', { p_token: corrente, p_stars: +b.dataset.voto }); ultimo = await rpc('get_me', { p_token: corrente }); disegnaGara(); }
+    catch (x) { errore(x.message); } });
 }
 $('gruppi').onchange = () => { corrente = $('gruppi').value; vaiHome(); };
 function apriBusta() {
