@@ -171,10 +171,9 @@ async function cartolinaInImmagine(el) {
     return await new Promise((ok, ko) => c.toBlob(b => b ? ok(b) : ko(new Error('Immagine non creata')), 'image/png'));
   } finally { box.remove(); }
 }
-async function condividiCartolina(el, nome) {
+async function condividiCartolina(el, nome, testo = 'La mia cartolina del Babbo Natale Segreto 🎅🎁') {
   const blob = await cartolinaInImmagine(el);
   const file = new File([blob], `cartolina-${String(nome || 'babbo').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`, { type: 'image/png' });
-  const testo = 'La mia cartolina del Babbo Natale Segreto 🎅🎁';
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Babbo Natale Segreto', text: testo }); return 'condivisa'; }
     catch (e) { if (e.name === 'AbortError') return 'annullata'; }

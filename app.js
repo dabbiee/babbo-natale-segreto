@@ -119,6 +119,9 @@ function disegnaGara() {
       <p class="ok" id="votato" ${r.vote ? '' : 'hidden'}>Hai dato ${r.vote || 0}/4 pacchi regalo ✔</p></div>`;
   }
   if (u.phase === 'classifica' && u.ranking) {
+    h += `<div class="card wrapbanner"><h3>🎬 È finita! Il tuo wrap è pronto</h3>
+      <p>Il tuo Babbo Natale Segreto, i punti, i premi e chi ti ha fatto il regalo.</p>
+      <button class="primary" id="apriWrap">▶️ Guarda il tuo wrap</button><button id="apriRecap">📊 Recap del gruppo e podio</button></div>`;
     const med = ['🥇','🥈','🥉'];
     h += `<div class="card gara classifica"><h3>🏆 Classifica · ${esc(u.group)}</h3><p><small>Punteggio = affinità (max 3 🎯) + voto di chi ha ricevuto il regalo (max 4 🎁)</small></p>
       <ol>${u.ranking.map((r, i) => `<li class="${i < 3 ? 'podio' : ''}"><span class="pos">${med[i] || (i + 1) + '°'}</span>${avatarHtml(r.photo, r.name)}
@@ -126,6 +129,7 @@ function disegnaGara() {
         <small>${mirini(r.affinity) || '—'} + ${pacchi(r.vote) || '—'}</small></div><span class="tot">${r.total}</span></li>`).join('')}</ol></div>`;
   }
   g.innerHTML = h;
+  if ($('apriWrap')) { $('apriWrap').onclick = () => apriWrap(false); $('apriRecap').onclick = () => apriWrap(true); }
   const f = $('formRegalo');
   if (f) f.onsubmit = async e => { e.preventDefault(); errore('');
     try { await rpc('report_gift', { p_token: corrente, p_gift: $('regalo').value, p_spent: parseFloat(String($('spesa').value).replace(',', '.')) });
