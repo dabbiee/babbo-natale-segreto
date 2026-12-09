@@ -54,7 +54,11 @@ async function carica() {
         <span class="nome">${m.complete ? '✔' : '⏳'} ${esc(m.name)} <small>(max ${m.budget} €)</small></span>
         <input type="file" accept="image/*" data-foto="${m.id}">
         <button class="mini" data-a="foto" data-id="${m.id}" aria-label="Foto di ${esc(m.name)}">📷</button>
+        <button class="mini" data-a="link" data-id="${m.id}" data-n="${esc(m.name)}" aria-label="Link d'accesso per ${esc(m.name)}" title="Link d'accesso per ${esc(m.name)}">🔗</button>
         ${g.drawn ? '' : `<button class="mini" data-a="rimuovi" data-id="${m.id}" aria-label="Rimuovi ${esc(m.name)}">✕</button>`}</li>`).join('') || '<li>Nessuno ancora</li>'}</ul>
+      ${g.drawn ? '' : `<div class="aggiungi"><input class="nuovoNome" maxlength="40" placeholder="Aggiungi una persona (es. Pietro)" aria-label="Nome della persona da aggiungere">
+        <button data-a="aggiungi" data-id="${g.id}">+ Aggiungi</button></div>
+        <p><small>🔗 accanto a un nome = link d'accesso personale da mandargli: vale una volta sola.</small></p>`}
 
       <details ${g.rules || g.date ? '' : 'open'}><summary><b>📜 Regole del gruppo</b></summary>
         <label>Data dello scambio<input type="date" class="rdate" value="${esc(g.date || '')}"></label>
@@ -93,6 +97,15 @@ $('elenco').onclick = async e => {
       if (navigator.share) { try { await navigator.share({ text:t }); return; } catch(x){ if (x.name==='AbortError') return; } }
       try { await navigator.clipboard.writeText(t); b.textContent = 'Copiato ✔'; } catch { prompt('Copia:', t); } return; }
     const card = b.closest('.card');
+    if (a === 'aggiungi') { const n = card.querySelector('.nuovoNome').value.trim(); if (!n) throw new Error('Scrivi il nome della persona');
+      await admin('admin_add_member', { p_group: id, p_name: n }); await carica(); return; }
+    if (a === 'link') {
+      if (!confirm(`Creare un nuovo link d'accesso per ${b.dataset.n}? Quando lo apre, ogni accesso precedente a quel profilo smette di funzionare.`)) return;
+      const code = await admin('admin_access_link', { p_member: id });
+      const t = `Ciao ${b.dataset.n}! 🎅 Entra nel Babbo Natale Segreto con questo link personale (funziona una volta sola, non girarlo a nessuno):\n${base()}?c=${code}`;
+      if (navigator.share) { try { await navigator.share({ text: t }); return; } catch (x) { if (x.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(t); b.textContent = '✔'; setTimeout(() => b.textContent = '🔗', 2000); } catch { prompt('Copia e manda questo messaggio:', t); }
+      return; }
     if (a === 'foto') { card.querySelector(`input[data-foto="${id}"]`).click(); return; }
     if (a === 'regole') { await admin('admin_set_rules', { p_group:id, p_rules:card.querySelector('.rtext').value, p_date:card.querySelector('.rdate').value || null });
       b.textContent = 'Salvate ✔'; setTimeout(() => b.textContent = 'Salva regole', 2000); return; }

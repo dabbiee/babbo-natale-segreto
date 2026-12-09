@@ -254,3 +254,7 @@ details.gruppo{padding:0;border-top:2px solid #f0e0bd;overflow:hidden}
 .g-freccia{font-size:1.3rem;color:var(--rosso);transition:transform .25s;flex:none}
 .gruppo[open] .g-freccia{transform:rotate(180deg)}
 .gruppo-corpo{padding:4px 16px 14px}
+.aggiungi{display:flex;gap:8px;align-items:center;margin-top:8px}
+.aggiungi input{margin-top:0;flex:1}
+.aggiungi button{margin:0;flex:none}
+.benvenuto{background:#f4fbf3;border:2px solid #bfe3c3;border-radius:14px;padding:10px 12px}

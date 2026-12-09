@@ -210,5 +210,20 @@ if (!(matchMedia('(display-mode: standalone)').matches || navigator.standalone))
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
+async function avvio() {
+  const code = new URLSearchParams(location.search).get('c');
+  if (code) {
+    history.replaceState(null, '', location.pathname);
+    try {
+      const r = await rpc('claim_member', { p_code: code });
+      miei = miei.filter(m => !(m.group === r.group && m.name === r.name));
+      miei.unshift({ token: r.token, group: r.group, name: r.name }); salva();
+      corrente = r.token; await vaiHome();
+      $('io').insertAdjacentHTML('afterend', `<p class="ok benvenuto">🎉 Benvenuto ${esc(r.name)}! Questo è il tuo profilo: completalo con ✏️ Modifica.</p>`);
+      return;
+    } catch (x) { if (!miei.length) vaiEntra(); else { corrente = miei[0].token; await vaiHome(); } return errore(x.message); }
+  }
+  if (miei.length) { corrente = miei[0].token; vaiHome(); } else vaiEntra();
+}
 if (!configured) { errore('App non ancora configurata: compila config.js (vedi README).'); }
-else if (miei.length) { corrente = miei[0].token; vaiHome(); } else vaiEntra();
+else avvio();
