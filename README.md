@@ -1,0 +1,39 @@
+# 🎅 Babbo Natale Segreto
+
+PWA installabile (Android e iPhone). Ogni persona entra nel proprio gruppo con una **chiave**, crea il profilo
+(interessi, wishlist, budget **massimo 20 €**) e dopo il sorteggio scopre a chi fare il regalo.
+L'**organizzatore** ha una pagina riservata (`admin.html`) per creare gruppi, vedere l'avanzamento e sorteggiare.
+Gli abbinamenti restano segreti: nemmeno l'admin può leggerli.
+
+## Configurazione (una volta, circa 10 minuti, gratis)
+
+1. Crea un progetto su [supabase.com](https://supabase.com) (piano Free).
+2. **SQL Editor** → incolla ed esegui tutto `backend/schema.sql`.
+3. **Authentication → Providers → Email**: lascia attivo, ma disattiva "Allow new users to sign up".
+4. **Authentication → Users → Add user**: crea il *tuo* utente (email + password, "Auto confirm").
+5. Nel SQL Editor autorizzati come admin (con la tua email):
+   ```sql
+   insert into public.admins select id from auth.users where email = 'LA-TUA-EMAIL';
+   ```
+6. **Project Settings → API**: copia *Project URL* e la chiave *anon / publishable* dentro `config.js`
+   (sono dati pensati per essere pubblici: la protezione è nello schema SQL).
+7. Commit e push su `main`.
+
+## Pubblicazione
+
+GitHub → Settings → Pages → *Deploy from a branch* → `main` / `(root)`.
+L'app sarà su `https://<utente>.github.io/babbo-natale-segreto/`, l'area organizzatore su `.../admin.html`.
+
+## Uso
+
+- **Tu** apri `admin.html`, accedi, crei un gruppo e invii l'invito (link con chiave già inserita).
+- **Gli altri** aprono il link (o l'app installata), inseriscono nome e profilo.
+- Quando tutti hanno finito, premi **Sorteggia** (minimo 3 persone). Dopo il sorteggio nessuno può più entrare né modificare il profilo.
+- Ognuno riapre l'app e tocca "Scopri a chi fai il regalo".
+
+## Sicurezza in breve
+
+- Le tabelle sono chiuse (RLS senza policy): si passa solo da funzioni SQL che controllano chiave, token personale o ruolo admin.
+- Ogni partecipante ha un token segreto salvato sul suo telefono; chi non lo ha non può leggere né modificare nulla.
+- Il budget e la lunghezza dei testi sono imposti anche dal server.
+- Gruppi diversi non si mescolano: ogni persona vede solo il proprio gruppo.

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Organizzatore – Babbo Natale Segreto</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>🛠 Organizzatore</h1></header>
+<main>
+  <p id="msg" class="err" hidden></p>
+  <section id="login">
+    <form id="formLogin">
+      <label>Email<input id="email" type="email" required autocomplete="username"></label>
+      <label>Password<input id="pwd" type="password" required autocomplete="current-password"></label>
+      <button class="primary" type="submit">Accedi</button>
+    </form>
+    <p><small>Solo l'account admin autorizzato nel database può usare questa pagina.</small></p>
+  </section>
+  <section id="pannello" hidden>
+    <button id="esci" style="float:right">Esci</button>
+    <h2>Nuovo gruppo</h2>
+    <form id="formGruppo">
+      <label>Nome del gruppo<input id="gnome" required maxlength="60" placeholder="Es. Famiglia Rossi"></label>
+      <label>Chiave <small>(vuota = ne genero una)</small><input id="gchiave" maxlength="24" autocapitalize="characters"></label>
+      <button class="primary" type="submit">Crea gruppo</button>
+    </form>
+    <h2>Come sta andando <button id="aggiorna">↻</button></h2>
+    <div id="elenco"></div>
+    <p><small>Gli abbinamenti sono segreti: nemmeno tu puoi vederli.</small></p>
+  </section>
+</main>
+<footer><a href="./">← Torna all'app</a></footer>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
