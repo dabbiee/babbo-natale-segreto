@@ -19,24 +19,57 @@
 document.querySelectorAll('.lucine').forEach(l => { l.innerHTML = '<i></i>'.repeat(14); });
 
 /* ---- foto: ritaglio quadrato 320px, JPEG leggero ---- */
-function fotoDaFile(file) {
-  return new Promise((ok, ko) => {
-    if (!file || !/^image\//.test(file.type)) return ko(new Error('Scegli un\'immagine'));
-    const url = URL.createObjectURL(file), img = new Image();
-    img.onload = () => {
-      const lato = Math.min(img.width, img.height), L = 320;
-      const c = document.createElement('canvas'); c.width = c.height = L;
-      const x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, L, L);
-      x.drawImage(img, (img.width - lato) / 2, (img.height - lato) / 2, lato, lato, 0, 0, L, L);
-      URL.revokeObjectURL(url);
-      let q = .85, d = c.toDataURL('image/jpeg', q);
-      while (d.length > 280000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
-      ok(d);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('Immagine non leggibile')); };
+// Le foto dei telefoni possono essere HEIC/HEIF (Xiaomi, Samsung, iPhone): se il browser non le apre,
+// le convertiamo in JPEG sul telefono con heic2any, caricato solo quando serve.
+const HEIC2ANY = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+let heicPronto = null;
+function caricaHeic() {
+  if (window.heic2any) return Promise.resolve();
+  if (!heicPronto) heicPronto = new Promise((ok, ko) => {
+    const s = document.createElement('script'); s.src = HEIC2ANY; s.onload = ok;
+    s.onerror = () => { heicPronto = null; ko(new Error('Serve la connessione per convertire questa foto')); };
+    document.head.appendChild(s);
+  });
+  return heicPronto;
+}
+const pareHeic = f => /hei[cf]/i.test(f.type || '') || /\.hei[cf]$/i.test(f.name || '');
+async function decodifica(blob) {
+  if (window.createImageBitmap) {
+    try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch {}
+    try { return await createImageBitmap(blob); } catch {}
+  }
+  return await new Promise((ok, ko) => {
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('decodifica')); };
     img.src = url;
   });
+}
+async function fotoDaFile(file) {
+  if (!file) throw new Error('Nessuna foto scelta');
+  if (file.type && !/^image\//.test(file.type) && !pareHeic(file)) throw new Error('Scegli un\'immagine (foto o screenshot)');
+  let img;
+  try { img = await decodifica(file); }
+  catch {
+    try {
+      await caricaHeic();
+      const out = await window.heic2any({ blob: file, toType: 'image/jpeg', quality: .9 });
+      img = await decodifica(Array.isArray(out) ? out[0] : out);
+    } catch (e) {
+      throw new Error(/connessione/.test(e.message) ? e.message
+        : 'Non riesco ad aprire questa foto. Prova a farne uno screenshot e carica quello.');
+    }
+  }
+  const w = img.width, h = img.height, lato = Math.min(w, h), L = 320;
+  const c = document.createElement('canvas'); c.width = c.height = L;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, L, L);
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(img, (w - lato) / 2, (h - lato) / 2, lato, lato, 0, 0, L, L);
+  if (img.close) img.close();
+  let q = .85, d = c.toDataURL('image/jpeg', q);
+  while (d.length > 280000 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+  return d;
 }
 const iniziale = n => esc((String(n || '?').trim()[0] || '?').toUpperCase());
 const avatarHtml = (foto, nome, cls = '') => foto && /^data:image\/jpeg;base64,/.test(foto)
